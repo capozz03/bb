@@ -16,7 +16,10 @@ import {
 const packageRoot = process.cwd();
 const packageJsonPath = resolve(packageRoot, "package.json");
 const releaseChannel = resolveDesktopReleaseChannel(process.env);
-const releaseConfig = createDesktopReleaseConfig(releaseChannel);
+const releaseConfig = createDesktopReleaseConfig(
+  releaseChannel,
+  process.env.BB_DESKTOP_INTEL_RELEASE === "1",
+);
 const buildPlatform = resolveDesktopBuildPlatform(process.platform);
 const updateMetadataFileName =
   releaseConfig.updateMetadataFileNames[buildPlatform];

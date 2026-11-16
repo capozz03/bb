@@ -81,8 +81,11 @@ pnpm exec turbo run desktop:build --filter=@bb/desktop
 pnpm exec turbo run smoke:packaged --filter=@bb/desktop
 ```
 
-Artifacts are written under `apps/desktop/release/`. The macOS build is Apple
-Silicon arm64-only; Intel Macs are not a target. Without signing secrets, local builds
+Artifacts are written under `apps/desktop/release/`. The default macOS build
+targets Apple Silicon. On a native Intel Mac, run
+`pnpm exec turbo run desktop:build:intel --filter=@bb/desktop` to create x64
+DMG and ZIP artifacts. Build each architecture in a separate checkout because
+both write to the same `release/` directory. Without signing secrets, local builds
 sign with a code-signing identity auto-discovered from the keychain and skip
 notarization. A valid signature matters even for local builds: macOS
 provenance-tracks unsigned apps, forcing syspolicyd to evaluate every exec in
@@ -93,6 +96,7 @@ macOS shows the normal Gatekeeper warning on first launch.
 
 For local verification without publishing, use
 `pnpm exec turbo run package --filter=@bb/desktop` on macOS, or
+`pnpm exec turbo run package:intel --filter=@bb/desktop` on an Intel Mac, or
 `pnpm exec turbo run package:linux --filter=@bb/desktop` on Linux.
 
 npm's bundled dependencies are copied through an explicit `files` entry into
@@ -103,7 +107,7 @@ that the collector never selected. The explicit file set enters both ASAR's
 file index and its unpacked resources before signing.
 
 Packaging runs an offline npm smoke check in `afterPack`, before signing or
-publishing. This requires a native target host (macOS arm64, Linux x64, or
+publishing. This requires a native target host (macOS arm64 or x64, Linux x64, or
 Windows x64). `smoke:packaged` then verifies the resulting app opens and its
 desktop preload bridge works. To rerun npm verification independently without
 opening a desktop window:
@@ -256,6 +260,14 @@ artifacts without publishing. The moving release resets all of its assets
 on each publish, so a single publisher is what keeps one platform from deleting
 another's binaries. Each platform has its own update feed file inside the same release
 tag:
+
+`build-desktop-intel.yml` builds on a native Intel runner in an independent
+job. It publishes signed and notarized x64 artifacts to
+`desktop-intel-latest` or `desktop-intel-nightly`. Stable releases also get an
+immutable `desktop-intel-v<version>` tag. The Intel app embeds its own update
+URL, so it never downloads an arm64 update. This job uses `tsc6` for its two
+typechecks because the pinned `tsrs` build has no macOS x64 binary. A direct
+workflow dispatch with `publish=false` only uploads workflow artifacts.
 
 | Platform | Artifacts              | electron-updater metadata | Version feed                   |
 | -------- | ---------------------- | ------------------------- | ------------------------------ |

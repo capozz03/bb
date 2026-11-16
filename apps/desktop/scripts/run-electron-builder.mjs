@@ -161,12 +161,30 @@ function createSigningPlan(env) {
 function resolveElectronBuilderConfig(baseConfig, env, electronBuilderArgs) {
   const signingPlan = createSigningPlan(env);
   const releaseChannel = resolveDesktopReleaseChannel(env);
-  const releaseConfig = createDesktopReleaseConfig(releaseChannel);
+  const intel = env.BB_DESKTOP_INTEL_RELEASE === "1";
+  const macArch = env.BB_DESKTOP_MAC_ARCH;
+  if (macArch !== undefined && macArch !== "x64") {
+    throw new Error(`BB_DESKTOP_MAC_ARCH must be x64, got ${macArch}.`);
+  }
+  if (intel !== (macArch === "x64")) {
+    throw new Error(
+      "Intel releases require BB_DESKTOP_INTEL_RELEASE=1 and BB_DESKTOP_MAC_ARCH=x64.",
+    );
+  }
+  const releaseConfig = createDesktopReleaseConfig(releaseChannel, intel);
   const config = cloneJson(baseConfig);
   const mac = {
     ...config.mac,
     icon: releaseConfig.macIconPath,
     notarize: signingPlan.notarizationEnabled,
+    ...(intel
+      ? {
+          target: config.mac.target.map((target) => ({
+            ...target,
+            arch: ["x64"],
+          })),
+        }
+      : {}),
   };
 
   if (signingPlan.mode === "disabled") {

@@ -84,6 +84,9 @@ const commonOptions = {
     "process.env.BB_DESKTOP_RELEASE_CHANNEL": JSON.stringify(
       desktopReleaseChannel,
     ),
+    "process.env.BB_DESKTOP_INTEL_RELEASE": JSON.stringify(
+      process.env.BB_DESKTOP_INTEL_RELEASE === "1" ? "1" : "0",
+    ),
     "process.env.BB_DESKTOP_VERSION": JSON.stringify(desktopVersion),
   },
   legalComments: "none",

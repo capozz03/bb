@@ -54,13 +54,13 @@ const macConfigSchema = z
     target: z.tuple([
       z
         .object({
-          arch: z.tuple([z.literal("arm64")]),
+          arch: z.tuple([z.enum(["arm64", "x64"])]),
           target: z.literal("dmg"),
         })
         .passthrough(),
       z
         .object({
-          arch: z.tuple([z.literal("arm64")]),
+          arch: z.tuple([z.enum(["arm64", "x64"])]),
           target: z.literal("zip"),
         })
         .passthrough(),
@@ -641,6 +641,61 @@ describe("electron-builder signing config", () => {
     await expect(
       access(resolve(desktopPackageRoot, config.mac.entitlementsInherit)),
     ).resolves.toBeUndefined();
+  });
+
+  it("packages macOS artifacts for arm64 only", async () => {
+    const config = await readStaticConfig();
+
+    expect(config.mac.target).toEqual([
+      { arch: ["arm64"], target: "dmg" },
+      { arch: ["arm64"], target: "zip" },
+    ]);
+  });
+
+  it("selects x64-only macOS artifacts and the Intel update release", async () => {
+    const { config } = await readResolvedConfig({
+      BB_DESKTOP_INTEL_RELEASE: "1",
+      BB_DESKTOP_MAC_ARCH: "x64",
+      CSC_IDENTITY_AUTO_DISCOVERY: "false",
+    });
+
+    expect(config.mac.target).toEqual([
+      { arch: ["x64"], target: "dmg" },
+      { arch: ["x64"], target: "zip" },
+    ]);
+    expect(config.publish[0].url).toBe(
+      "https://github.com/get-bb/bb/releases/download/desktop-intel-latest/",
+    );
+  });
+
+  it("routes Intel nightly artifacts to the Intel nightly release", async () => {
+    const { config } = await readResolvedConfig({
+      BB_DESKTOP_INTEL_RELEASE: "1",
+      BB_DESKTOP_MAC_ARCH: "x64",
+      BB_DESKTOP_RELEASE_CHANNEL: "nightly",
+      CSC_IDENTITY_AUTO_DISCOVERY: "false",
+    });
+
+    expect(config.productName).toBe("bb Nightly");
+    expect(config.mac.target).toEqual([
+      { arch: ["x64"], target: "dmg" },
+      { arch: ["x64"], target: "zip" },
+    ]);
+    expect(config.publish[0].url).toBe(
+      "https://github.com/get-bb/bb/releases/download/desktop-intel-nightly/",
+    );
+  });
+
+  it.each([
+    { BB_DESKTOP_INTEL_RELEASE: "1", BB_DESKTOP_MAC_ARCH: undefined },
+    { BB_DESKTOP_INTEL_RELEASE: undefined, BB_DESKTOP_MAC_ARCH: "x64" },
+  ])("rejects an Intel build without an Intel update feed", async (env) => {
+    const result = await runConfigScript(env);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain(
+      "Intel releases require BB_DESKTOP_INTEL_RELEASE=1 and BB_DESKTOP_MAC_ARCH=x64.",
+    );
   });
 
   it("packages a Linux AppImage for x64", async () => {

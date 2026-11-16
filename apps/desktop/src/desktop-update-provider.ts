@@ -10,15 +10,26 @@ interface DesktopReleaseInfo {
   applicationName: "bb" | "bb Nightly";
   channel: DesktopReleaseChannel;
   iconFileName: "icon.png" | "icon-nightly.png";
-  releaseTag: "desktop-latest" | "desktop-nightly";
+  releaseTag:
+    | "desktop-latest"
+    | "desktop-nightly"
+    | "desktop-intel-latest"
+    | "desktop-intel-nightly";
   updateReleaseBaseUrl: string;
 }
 
 export function createDesktopReleaseInfo(
   channel: DesktopReleaseChannel,
+  intel = false,
 ): DesktopReleaseInfo {
   const nightly = channel === "nightly";
-  const releaseTag = nightly ? "desktop-nightly" : "desktop-latest";
+  const releaseTag = intel
+    ? nightly
+      ? "desktop-intel-nightly"
+      : "desktop-intel-latest"
+    : nightly
+      ? "desktop-nightly"
+      : "desktop-latest";
 
   return {
     appId: nightly ? "dev.bb.desktop.nightly" : "dev.bb.desktop",
@@ -50,6 +61,7 @@ export const DESKTOP_RELEASE_CHANNEL = resolveBuiltDesktopReleaseChannel(
 );
 export const DESKTOP_RELEASE_INFO = createDesktopReleaseInfo(
   DESKTOP_RELEASE_CHANNEL,
+  process.env.BB_DESKTOP_INTEL_RELEASE === "1",
 );
 const DESKTOP_UPDATE_RELEASE_BASE_URL =
   DESKTOP_RELEASE_INFO.updateReleaseBaseUrl;

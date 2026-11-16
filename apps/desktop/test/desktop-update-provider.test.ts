@@ -1,5 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { resolveDesktopUpdateSupport } from "../src/desktop-update-provider.js";
+import {
+  createDesktopReleaseInfo,
+  createDesktopUpdateFeedUrl,
+  resolveDesktopUpdateSupport,
+} from "../src/desktop-update-provider.js";
+
+describe("desktop update feed url", () => {
+  it.each([
+    ["latest", "desktop-intel-latest"],
+    ["nightly", "desktop-intel-nightly"],
+  ] as const)("routes Intel %s builds to %s", (channel, releaseTag) => {
+    const info = createDesktopReleaseInfo(channel, true);
+    expect(info.releaseTag).toBe(releaseTag);
+    expect(info.updateReleaseBaseUrl).toBe(
+      `https://github.com/get-bb/bb/releases/download/${releaseTag}/`,
+    );
+  });
+
+  it("gives each platform its own feed file inside one release tag", () => {
+    expect(createDesktopUpdateFeedUrl("macos")).toBe(
+      "https://github.com/get-bb/bb/releases/download/desktop-latest/desktop-version.json",
+    );
+    expect(createDesktopUpdateFeedUrl("linux")).toBe(
+      "https://github.com/get-bb/bb/releases/download/desktop-latest/desktop-version-linux.json",
+    );
+    expect(createDesktopUpdateFeedUrl("windows")).toBe(
+      "https://github.com/get-bb/bb/releases/download/desktop-latest/desktop-version-windows.json",
+    );
+  });
+});
+>>>>>>> 036e3b23 (Add independent Intel macOS desktop release lane)
 
 const APP_IMAGE_PATH = "/home/user/Apps/bb-0.37.0-x86_64.AppImage";
 const alwaysReplaceable = () => true;

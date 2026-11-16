@@ -562,6 +562,39 @@ jobs:
       version: ${{ needs.publish-nightly.outputs.version || needs.publish.outputs.version }}
     secrets: inherit
 
+  stable-desktop-intel:
+    name: bb desktop Intel
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.npm_tag == 'latest' && inputs.dry_run == false }}
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-desktop-intel.yml
+    with:
+      release_channel: stable
+      publish: true
+      version: ${{ needs.publish.outputs.version }}
+    secrets: inherit
+
+  nightly-desktop-intel:
+    name: bb Nightly desktop Intel
+    if: >-
+      ${{ !cancelled()
+      && needs.publish.result == 'success'
+      && (github.event_name == 'schedule'
+      || (inputs.npm_tag == 'nightly' && inputs.dry_run == false)
+      || needs.publish-nightly.result == 'success') }}
+    needs:
+      - publish
+      - publish-nightly
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-desktop-intel.yml
+    with:
+      release_channel: nightly
+      publish: true
+      version: ${{ needs.publish-nightly.outputs.version || needs.publish.outputs.version }}
+    secrets: inherit
+
   nightly-mobile-android:
     name: Build and publish bb Nightly Android APK (EAS)
     if: >-

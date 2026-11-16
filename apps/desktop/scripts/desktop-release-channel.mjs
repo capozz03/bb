@@ -30,7 +30,7 @@ export function resolveDesktopBuildPlatform(nodePlatform) {
   );
 }
 
-export function createDesktopReleaseConfig(channel) {
+export function createDesktopReleaseConfig(channel, intel = false) {
   if (channel === "nightly") {
     return {
       appId: "dev.bb.desktop.nightly",
@@ -41,7 +41,7 @@ export function createDesktopReleaseConfig(channel) {
       // installed at once without one shadowing the other on PATH.
       linuxExecutableName: "bb-nightly",
       macIconPath: "assets/icon-nightly.icns",
-      releaseTag: "desktop-nightly",
+      releaseTag: intel ? "desktop-intel-nightly" : "desktop-nightly",
       windowsInstallName: "bb-nightly",
       updateMetadataFileNames: {
         linux: "nightly-linux.yml",
@@ -58,7 +58,7 @@ export function createDesktopReleaseConfig(channel) {
     iconFileName: "icon.png",
     linuxExecutableName: "bb",
     macIconPath: "assets/icon.icns",
-    releaseTag: "desktop-latest",
+    releaseTag: intel ? "desktop-intel-latest" : "desktop-latest",
     windowsInstallName: "bb",
     updateMetadataFileNames: {
       linux: "latest-linux.yml",

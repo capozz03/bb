@@ -14,7 +14,11 @@ export interface DesktopReleaseConfig {
   iconFileName: "icon.png" | "icon-nightly.png";
   linuxExecutableName: "bb" | "bb-nightly";
   macIconPath: "assets/icon.icns" | "assets/icon-nightly.icns";
-  releaseTag: "desktop-latest" | "desktop-nightly";
+  releaseTag:
+    | "desktop-latest"
+    | "desktop-nightly"
+    | "desktop-intel-latest"
+    | "desktop-intel-nightly";
   updateMetadataFileNames: DesktopUpdateMetadataFileNames;
   windowsInstallName: "bb" | "bb-nightly";
 }
@@ -29,6 +33,7 @@ export function resolveDesktopBuildPlatform(
 
 export function createDesktopReleaseConfig(
   channel: DesktopReleaseChannel,
+  intel?: boolean,
 ): DesktopReleaseConfig;
 
 export function createDesktopUpdateReleaseBaseUrl(

@@ -287,7 +287,7 @@
     },
     "@bb/desktop#build": {
       "dependsOn": ["bb-app#build"],
-      "env": ["BB_DESKTOP_RELEASE_CHANNEL"],
+      "env": ["BB_DESKTOP_RELEASE_CHANNEL", "BB_DESKTOP_INTEL_RELEASE"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/desktop/**",
@@ -303,6 +303,12 @@
       "outputs": ["dist/**"]
     },
     "@bb/desktop#desktop:build": {
+      "dependsOn": ["bb-app#build", "@bb/desktop#build"],
+      "cache": false,
+      "outputs": ["release/**"],
+      "passThroughEnv": ["*"]
+    },
+    "@bb/desktop#desktop:build:intel": {
       "dependsOn": ["bb-app#build", "@bb/desktop#build"],
       "cache": false,
       "outputs": ["release/**"],
@@ -331,6 +337,12 @@
       "passThroughEnv": ["BB_DESKTOP_RELEASE_CHANNEL"]
     },
     "@bb/desktop#package": {
+      "dependsOn": ["bb-app#build", "@bb/desktop#build"],
+      "cache": false,
+      "outputs": ["release/**"],
+      "passThroughEnv": ["*"]
+    },
+    "@bb/desktop#package:intel": {
       "dependsOn": ["bb-app#build", "@bb/desktop#build"],
       "cache": false,
       "outputs": ["release/**"],
@@ -621,6 +633,9 @@
         "$TURBO_ROOT$/plugins/automations/src/**",
         "$TURBO_ROOT$/plugins/workflows/src/**"
       ]
+    },
+    "typecheck:intel": {
+      "dependsOn": ["topo"]
     },
     "@bb/app#typecheck": {
       "dependsOn": ["topo"],

@@ -1,0 +1,2 @@
+Intel macOS desktop ran locally but only a test report was prepared → full support requires an independent signed release and update lane, plus native x64 verification → check x64 artifacts, update URLs, and Intel CI configuration, hits=1
+Connect retry smoke stalled after cookie installation under a temporary HOME → run Electron GUI tests with the macOS login keychain available → rerun preload-build.test.ts with the normal HOME, hits=1

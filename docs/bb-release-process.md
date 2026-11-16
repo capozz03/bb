@@ -15,6 +15,13 @@ both. Once npm accepts the package, its `stable-desktop` job calls
 (see "Publish The Desktop App"), so a desktop release never ships without its
 npm publish.
 
+The same run starts `stable-desktop-intel` in parallel. Its independent
+`build-desktop-intel.yml` workflow builds on `macos-15-intel` and publishes
+signed x64 DMG and ZIP artifacts under `desktop-intel-v<version>` and
+`desktop-intel-latest`. It publishes nothing if Apple signing and notarization
+secrets are unavailable. Failure of the Intel job does not block the other
+desktop platforms.
+
 The automated nightly channel is the exception to the manual stable flow. The
 scheduled path in `publish-bb-app.yml` derives a unique next-patch prerelease,
 publishes it under npm's `nightly` dist-tag, then builds the separately
@@ -26,6 +33,10 @@ when only one is re-run. If the
 `npm-release` GitHub environment requires approval, scheduled runs will wait
 for that approval; remove the reviewer gate only if fully unattended nightly
 publishing is intended.
+
+The `nightly-desktop-intel` job runs in parallel and publishes to
+`desktop-intel-nightly`. Intel builds use the same npm version as the other
+desktop builds and check an Intel-specific update feed.
 
 The same channel can be exercised manually:
 
