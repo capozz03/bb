@@ -1,2 +1,9 @@
 Intel macOS desktop ran locally but only a test report was prepared → full support requires an independent signed release and update lane, plus native x64 verification → check x64 artifacts, update URLs, and Intel CI configuration, hits=1
 Connect retry smoke stalled after cookie installation under a temporary HOME → run Electron GUI tests with the macOS login keychain available → rerun preload-build.test.ts with the normal HOME, hits=1
+Intel nightly packaging produced bb Nightly.app but smoke looked for bb.app → set BB_DESKTOP_RELEASE_CHANNEL at workflow scope → run the packaged smoke on Intel for stable and nightly, hits=1
+Electron aborted with SIGABRT before its GUI test inside the filesystem sandbox → run native GUI checks in the macOS login session with a disposable profile → run smoke:browser-address and check all native input assertions, hits=1
+DB and timeline checks exceeded Vitest deadlines during the parallel Intel QA run → rerun the reported files with one worker and record any longer timeouts → check the assertions and exit status of the targeted rerun, hits=1
+The verify-bb inventory stopped at Unmapped CLI family: diagnostics → register a recipe owner before refreshing inventory data → run .bb/skills/verify-bb/scripts/inventory.py, hits=1
+The server's SDK example check could not start tsrs on macOS Intel → use the workspace tsc6 compiler there → run plugin-authoring-doc-examples.test.ts on x64, hits=1
+The Git date fixture expected Z and received the equivalent +00:00 offset → compare committer dates as instants → run bb-official-generator.test.ts with the local Git, hits=1
+The MCP timeout test reached 300 ms before its shell wrote the child PID on Intel → allow the fixture to start and poll for process exit → run cli-runner.test.ts and check the child process assertion, hits=1

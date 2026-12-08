@@ -29,7 +29,6 @@ describe("desktop update feed url", () => {
     );
   });
 });
->>>>>>> 036e3b23 (Add independent Intel macOS desktop release lane)
 
 const APP_IMAGE_PATH = "/home/user/Apps/bb-0.37.0-x86_64.AppImage";
 const alwaysReplaceable = () => true;

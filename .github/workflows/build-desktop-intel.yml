@@ -30,6 +30,7 @@ on:
         type: boolean
 
 env:
+  BB_DESKTOP_RELEASE_CHANNEL: ${{ inputs.release_channel == 'nightly' && 'nightly' || 'latest' }}
   CSC_IDENTITY_AUTO_DISCOVERY: "false"
   NODE_VERSION: "22.x"
   PNPM_VERSION: "9.15.0"
@@ -44,6 +45,8 @@ jobs:
     name: macOS Intel desktop artifacts
     runs-on: macos-15-intel
     timeout-minutes: 60
+    env:
+      BB_DESKTOP_INTEL_RELEASE: "1"
     outputs:
       version: ${{ steps.release_version.outputs.version }}
       has_signing_secrets: ${{ steps.signing.outputs.has_signing_secrets }}
@@ -89,9 +92,6 @@ jobs:
         run: pnpm exec turbo run typecheck:intel --filter=@bb/desktop --filter=bb-app --output-logs=new-only
 
       - name: Build desktop
-        env:
-          BB_DESKTOP_RELEASE_CHANNEL: ${{ inputs.release_channel == 'nightly' && 'nightly' || 'latest' }}
-          BB_DESKTOP_INTEL_RELEASE: "1"
         run: pnpm exec turbo run build --filter=@bb/desktop --output-logs=new-only
 
       - name: Install Electron before parallel tests
@@ -132,7 +132,6 @@ jobs:
 
       - name: Package Intel desktop artifacts
         env:
-          BB_DESKTOP_RELEASE_CHANNEL: ${{ inputs.release_channel == 'nightly' && 'nightly' || 'latest' }}
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE_P12 }}
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
           CSC_NAME: ${{ secrets.MACOS_CERTIFICATE_NAME }}
@@ -145,9 +144,6 @@ jobs:
         run: pnpm exec turbo run smoke:packaged --filter=@bb/desktop --force --output-logs=new-only
 
       - name: Generate desktop version feed
-        env:
-          BB_DESKTOP_RELEASE_CHANNEL: ${{ inputs.release_channel == 'nightly' && 'nightly' || 'latest' }}
-          BB_DESKTOP_INTEL_RELEASE: "1"
         run: pnpm --dir apps/desktop run desktop:version-feed
 
       - name: Upload Intel workflow artifacts

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,7 +33,10 @@ const pluginSdkEntry = join(
   "src",
   "index.ts",
 );
-const tsrs = join(repoRoot, "node_modules", "tsrs", "bin", "tsrs");
+const compiler =
+  process.platform === "darwin" && process.arch === "x64"
+    ? createRequire(import.meta.url).resolve("typescript/bin/tsc6")
+    : join(repoRoot, "node_modules", "tsrs", "bin", "tsrs");
 
 interface SdkReference {
   path: string;
@@ -167,9 +171,13 @@ describe("bb-plugin-authoring skill examples", () => {
         "utf8",
       );
 
-      const result = spawnSync(process.execPath, [tsrs, "--project", workDir], {
-        encoding: "utf8",
-      });
+      const result = spawnSync(
+        process.execPath,
+        [compiler, "--project", workDir],
+        {
+          encoding: "utf8",
+        },
+      );
       if (result.error !== undefined) throw result.error;
       expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
     },

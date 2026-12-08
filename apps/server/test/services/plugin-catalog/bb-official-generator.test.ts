@@ -230,10 +230,13 @@ describe("bb-official marketplace generator", () => {
       },
     });
 
-    expect(dates.get("sample")).toEqual({
-      publishedAt: "2026-01-02T03:04:05Z",
-      updatedAt: "2026-02-03T04:05:06Z",
-    });
+    const sample = dates.get("sample");
+    expect(Date.parse(sample?.publishedAt ?? "")).toBe(
+      Date.parse("2026-01-02T03:04:05Z"),
+    );
+    expect(Date.parse(sample?.updatedAt ?? "")).toBe(
+      Date.parse("2026-02-03T04:05:06Z"),
+    );
   });
 
   it("omits dates and prints one warning in a shallow repository", async () => {
