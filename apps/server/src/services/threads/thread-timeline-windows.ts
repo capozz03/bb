@@ -41,10 +41,7 @@ import { createTimelineServedWindowsCache } from "./timeline-served-windows-cach
 import { timelineRowHash, timelineWindowTag } from "./timeline-window-tag.js";
 import { resolveThreadHeadStateOptions } from "./thread-head-state.js";
 import { reuseUnchangedTimelineWindowParts } from "./timeline-window-reuse.js";
-import {
-  DEFAULT_MAX_INLINE_OUTPUT_CHARS,
-  shortenTimelineResponseOutputs,
-} from "./timeline-output-shortening.js";
+import { DEFAULT_MAX_INLINE_OUTPUT_CHARS } from "./timeline-output-shortening.js";
 import type { ThreadTimelinePageRequest } from "./timeline-pagination.js";
 
 type ThreadTimelineWindowDeps = Pick<
@@ -183,15 +180,10 @@ export function createThreadTimelineWindows(
           eventBudget: deps.config.featureFlags.timelineWindowEventBudget,
           maxSeq,
           page: request.page,
+          shortenInlineOutput: true,
         });
         slowTimelineBuildLogger.log({ cost, profile, threadId: thread.id });
-        const window = reuseUnchangedTimelineWindowParts(
-          shortenTimelineResponseOutputs(built, {
-            maxInlineOutputChars: DEFAULT_MAX_INLINE_OUTPUT_CHARS,
-            preview: !request.includeNestedRows,
-          }),
-          previous,
-        );
+        const window = reuseUnchangedTimelineWindowParts(built, previous);
         return {
           expiresAt,
           value: { ...window, tag: timelineWindowTag(window) },
