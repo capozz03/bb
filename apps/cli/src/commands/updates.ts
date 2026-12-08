@@ -301,6 +301,13 @@ function appRowFromStatus(args: {
       state,
     ];
   }
+  if (appUpdate?.available?.downloadUrl != null) {
+    return [
+      "bb-app",
+      `${formatRevision(appUpdate.current)} -> ${appUpdate.available.version}`,
+      `${UPDATE_STATE_PRESENTATION["update-available"].label} (download: ${appUpdate.available.downloadUrl})`,
+    ];
+  }
   if (version.installKind === "source") {
     return [
       "bb-app",
@@ -329,6 +336,12 @@ function printAppUpdateStatus(status: SystemAppUpdateStatus): void {
     status.support.kind !== "supported" &&
     status.desktopUpdateSupported !== true
   ) {
+    const available = status.available;
+    if (available !== null && available.downloadUrl !== null) {
+      console.log(`bb-app ${current} -> ${available.version}`);
+      console.log(`Download the update: ${available.downloadUrl}`);
+      return;
+    }
     console.log(`bb-app ${current}`);
     console.log(unsupportedAppUpdateMessage(status));
     return;

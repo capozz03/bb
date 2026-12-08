@@ -466,6 +466,7 @@ interface BbAppUpdateRowsProps {
   isDesktop: boolean;
   onApplyAppUpdate?: (() => void) | null;
   onCancelScheduledAppUpdate?: (() => void) | null;
+  onDownloadUpdate?: ((url: string) => void) | null;
   onRetryAppCheck?: (() => void) | null;
   onRelaunchDesktop: (() => void) | null;
   onRetryDesktop: (() => void) | null;
@@ -516,6 +517,7 @@ export function BbAppUpdateRows({
   isDesktop,
   onApplyAppUpdate = null,
   onCancelScheduledAppUpdate = null,
+  onDownloadUpdate = null,
   onRetryAppCheck = null,
   onRelaunchDesktop,
   onRetryDesktop,
@@ -618,7 +620,20 @@ export function BbAppUpdateRows({
       );
     }
     if (desktopInfo.updateAvailable) {
-      return row(name, <RowStateControl state="update-available" />);
+      const downloadUrl = desktopInfo.updateDownloadUrl;
+      return row(
+        name,
+        downloadUrl !== undefined && onDownloadUpdate !== null ? (
+          <RowStateControl
+            state="update-available"
+            buttonLabel="Download"
+            actionLabel="Download the bb desktop update"
+            onClick={() => onDownloadUpdate(downloadUrl)}
+          />
+        ) : (
+          <RowStateControl state="update-available" />
+        ),
+      );
     }
     if (desktopInfo.latestVersion === null) {
       const checkDesktop = onRetryAppCheck ?? onRetryDesktop;
@@ -729,6 +744,31 @@ export function BbAppUpdateRows({
       trailing={notesLink}
     />
   );
+
+  const desktopAvailable = desktopHostedServer
+    ? (appUpdate?.available ?? null)
+    : null;
+  if (desktopAvailable !== null) {
+    const downloadUrl = desktopAvailable.downloadUrl;
+    return row(
+      <RowName
+        name={rowName}
+        current={systemVersion.currentVersion}
+        latest={desktopAvailable.version}
+        trailing={notesLink}
+      />,
+      downloadUrl !== null && onDownloadUpdate !== null ? (
+        <RowStateControl
+          state="update-available"
+          buttonLabel="Download"
+          actionLabel="Download the bb desktop update"
+          onClick={() => onDownloadUpdate(downloadUrl)}
+        />
+      ) : (
+        <RowStateControl state="update-available" />
+      ),
+    );
+  }
 
   if (systemVersion.updateAvailable) {
     if (desktopHostedServer) {
@@ -2215,6 +2255,12 @@ export function UpdatesSettingsSection() {
             });
           });
         };
+  const downloadUpdate =
+    desktopApi === null
+      ? null
+      : (url: string) => {
+          desktopApi.openExternalUrl(url);
+        };
   const useServerUpdate =
     serverRunsSeparately || appUpdate?.desktopUpdateSupported === true;
   const releaseNotesVersion = resolveReleaseNotesVersion({
@@ -2279,6 +2325,7 @@ export function UpdatesSettingsSection() {
       isChecking={isChecking}
       onApplyAppUpdate={appUpdateStart.start}
       onCancelScheduledAppUpdate={() => cancelScheduledAppUpdate.mutate()}
+      onDownloadUpdate={downloadUpdate}
       onRetryAppCheck={handleCheckForUpdates}
       onShowAppUpdateResult={openAppUpdateResultDetails}
       onRelaunchDesktop={useServerUpdate ? null : relaunchDesktop}
@@ -2293,6 +2340,7 @@ export function UpdatesSettingsSection() {
       desktopInfo={desktopInfo}
       isDesktop={isDesktop}
       isChecking={isChecking}
+      onDownloadUpdate={downloadUpdate}
       onRetryAppCheck={handleCheckForUpdates}
       onRelaunchDesktop={relaunchDesktop}
       onRetryDesktop={retryDesktop}

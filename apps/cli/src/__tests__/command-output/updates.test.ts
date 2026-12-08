@@ -345,6 +345,7 @@ function appUpdateStatus(
       channel: "latest",
       commit: null,
       commitCount: null,
+      downloadUrl: null,
       subjects: [],
       version: "0.0.33",
     },
@@ -389,6 +390,28 @@ describe("bb updates app command output", () => {
     },
   );
 
+  it("bb updates app prints the manual download URL for an unsigned desktop build", async () => {
+    const downloadUrl =
+      "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-0.0.33-x64.dmg";
+    const available = appUpdateStatus().available;
+    if (available === null) throw new Error("expected an available fixture");
+    stubServerApi({
+      "v1.system.app-update.$get": vi.fn(async () =>
+        appUpdateStatus({
+          support: { kind: "unsupported", reason: "desktop" },
+          available: { ...available, downloadUrl },
+        }),
+      ),
+    });
+
+    await runCommand(["updates", "app"], register);
+
+    expect(collectLogPayloads(vi.mocked(console.log))).toEqual([
+      "bb-app 0.0.32 -> 0.0.33",
+      `Download the update: ${downloadUrl}`,
+    ]);
+  });
+
   it("bb updates app does not call a failed check up to date", async () => {
     stubServerApi({
       "v1.system.app-update.$get": vi.fn(async () => ({
@@ -420,6 +443,7 @@ describe("bb updates app command output", () => {
             channel: "main",
             commit: "b".repeat(40),
             commitCount: 12,
+            downloadUrl: null,
             subjects: ["Fix bug", "Add feature"],
             version: "0.0.32",
           },

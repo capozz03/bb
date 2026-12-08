@@ -209,6 +209,7 @@ describe("app update service", () => {
       channel: "latest",
       commit: null,
       commitCount: null,
+      downloadUrl: null,
       subjects: [],
       version: "1.1.0",
     });

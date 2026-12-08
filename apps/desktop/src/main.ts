@@ -2840,23 +2840,39 @@ async function spawnOwnedRuntime(
   if (updater !== null) {
     attachServerUpdateControl({
       child: bbProcess.childProcess,
-      getInfo: () => ({
-        ...updater.getInfo(),
-        downloadState: updater.getInfo().downloadState ?? "idle",
-        supported:
-          shouldEnableDesktopAutoUpdate({
-            env: process.env,
-            isPackaged: app.isPackaged,
-          }) &&
-          resolveDesktopUpdateSupport({
-            canReplaceAppImage,
-            env: process.env,
-            platform: resolveBbDesktopPlatform(process.platform),
-          }).autoUpdate,
-      }),
+      getInfo: () => {
+        const autoInfo = updater.getInfo();
+        const info =
+          mergeDesktopUpdateInfo({
+            autoInfo,
+            feedInfo: desktopUpdateService?.getInfo() ?? null,
+          }) ?? autoInfo;
+        return {
+          ...info,
+          downloadState: info.downloadState ?? "idle",
+          updateDownloadUrl: info.updateDownloadUrl ?? null,
+          supported:
+            shouldEnableDesktopAutoUpdate({
+              env: process.env,
+              isPackaged: app.isPackaged,
+            }) &&
+            resolveDesktopUpdateSupport({
+              canReplaceAppImage,
+              env: process.env,
+              platform: resolveBbDesktopPlatform(process.platform),
+            }).autoUpdate,
+        };
+      },
       check: checkDesktopUpdates,
       install: installDesktopUpdate,
-      subscribe: (listener) => updater.subscribe(listener),
+      subscribe: (listener) => {
+        const unsubscribeAuto = updater.subscribe(listener);
+        const unsubscribeFeed = desktopUpdateService?.subscribe(listener);
+        return () => {
+          unsubscribeAuto();
+          unsubscribeFeed?.();
+        };
+      },
     });
   }
   const runtime: DesktopRuntime = {

@@ -17,6 +17,13 @@ describe("desktop update feed url", () => {
     );
   });
 
+  it("routes Intel builds to a custom release repository", () => {
+    const info = createDesktopReleaseInfo("latest", true, "capozz03/bb");
+    expect(info.updateReleaseBaseUrl).toBe(
+      "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/",
+    );
+  });
+
   it("gives each platform its own feed file inside one release tag", () => {
     expect(createDesktopUpdateFeedUrl("macos")).toBe(
       "https://github.com/get-bb/bb/releases/download/desktop-latest/desktop-version.json",
@@ -43,6 +50,16 @@ describe("desktop update support", () => {
         platform: "macos",
       }),
     ).toEqual({ autoUpdate: true, versionCheck: true });
+  });
+
+  it("keeps version checks but disables auto-install on unsigned macOS builds", () => {
+    expect(
+      resolveDesktopUpdateSupport({
+        canReplaceAppImage: neverReplaceable,
+        env: { BB_DESKTOP_UNSIGNED_RELEASE: "1" },
+        platform: "macos",
+      }),
+    ).toEqual({ autoUpdate: false, versionCheck: true });
   });
 
   it("checks for and installs updates on Windows", () => {

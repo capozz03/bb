@@ -73,6 +73,7 @@ describe("hosting desktop update control", () => {
           pendingVersion: "1.1.0",
           updateAvailable: true,
           updateDownloaded: true,
+          updateDownloadUrl: null,
           downloadState: "downloaded",
         }),
         check: async () => undefined,

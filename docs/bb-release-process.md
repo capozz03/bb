@@ -17,10 +17,12 @@ npm publish.
 
 The same run starts `stable-desktop-intel` in parallel. Its independent
 `build-desktop-intel.yml` workflow builds on `macos-15-intel` and publishes
-signed x64 DMG and ZIP artifacts under `desktop-intel-v<version>` and
-`desktop-intel-latest`. It publishes nothing if Apple signing and notarization
-secrets are unavailable. Failure of the Intel job does not block the other
-desktop platforms.
+x64 DMG and ZIP artifacts under `desktop-intel-v<version>` and
+`desktop-intel-latest` in the repository the workflow runs in. With Apple
+signing and notarization secrets the artifacts are signed and notarized;
+without them the lane publishes unsigned artifacts and the app offers the DMG
+as a manual download instead of installing updates itself. Failure of the
+Intel job does not block the other desktop platforms.
 
 The automated nightly channel is the exception to the manual stable flow. The
 scheduled path in `publish-bb-app.yml` derives a unique next-patch prerelease,

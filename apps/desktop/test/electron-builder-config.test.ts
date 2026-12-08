@@ -668,6 +668,19 @@ describe("electron-builder signing config", () => {
     );
   });
 
+  it("publishes Intel artifacts to a custom release repository", async () => {
+    const { config } = await readResolvedConfig({
+      BB_DESKTOP_INTEL_RELEASE: "1",
+      BB_DESKTOP_MAC_ARCH: "x64",
+      BB_DESKTOP_RELEASE_REPO: "capozz03/bb",
+      CSC_IDENTITY_AUTO_DISCOVERY: "false",
+    });
+
+    expect(config.publish[0].url).toBe(
+      "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/",
+    );
+  });
+
   it("routes Intel nightly artifacts to the Intel nightly release", async () => {
     const { config } = await readResolvedConfig({
       BB_DESKTOP_INTEL_RELEASE: "1",

@@ -649,6 +649,7 @@ export const systemAppUpdateAvailableSchema = z.object({
   channel: z.enum(["latest", "nightly", "main"]),
   commit: z.string().nullable(),
   commitCount: z.number().int().nonnegative().nullable(),
+  downloadUrl: z.string().min(1).nullable(),
   subjects: z.array(z.string()),
   version: z.string(),
 });

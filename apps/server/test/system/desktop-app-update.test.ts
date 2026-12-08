@@ -19,6 +19,7 @@ class DesktopChannel implements DesktopUpdateChannel {
     pendingVersion: null,
     updateAvailable: true,
     updateDownloaded: false,
+    updateDownloadUrl: null,
     downloadState: "downloading",
   };
   requests: DesktopAppUpdateRequest["action"][] = [];
@@ -240,5 +241,33 @@ describe("desktop-hosted server updates", () => {
       service.apply({ runningThreads: { kind: "interrupt" } }),
     ).rejects.toMatchObject({ body: { code: "app_update_unsupported" } });
     expect(channel.requests).not.toContain("install");
+  });
+
+  it("offers a manual download URL when the native updater cannot install", async () => {
+    const { service, channel } = await fixture();
+    channel.push({
+      supported: false,
+      updateDownloadUrl:
+        "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-1.1.0-x64.dmg",
+    });
+    const status = await service.getStatus({ forceRefresh: false });
+    expect(status.desktopUpdateSupported).toBeUndefined();
+    expect(status.blocked).toBeNull();
+    expect(status.available).toMatchObject({
+      version: "1.1.0",
+      downloadUrl:
+        "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-1.1.0-x64.dmg",
+    });
+  });
+
+  it("does not offer a manual download URL when the native updater can install", async () => {
+    const { service, channel } = await fixture();
+    channel.push({
+      updateDownloadUrl:
+        "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-1.1.0-x64.dmg",
+    });
+    expect(
+      (await service.getStatus({ forceRefresh: false })).available?.downloadUrl,
+    ).toBeNull();
   });
 });

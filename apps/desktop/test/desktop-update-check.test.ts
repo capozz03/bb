@@ -43,6 +43,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: JSON.stringify(createFeed("0.0.2")),
       platform: "macos",
     });
@@ -60,6 +61,84 @@ describe("desktop update feed parsing", () => {
       updateDownloaded: false,
       version: "0.0.1",
     });
+  });
+
+  it("resolves the macOS installer download URL against the feed URL", () => {
+    const result = parseDesktopVersionFeed({
+      channel: "latest",
+      checkedAt,
+      currentVersion: "0.0.1",
+      feedUrl:
+        "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/desktop-version.json",
+      payloadText: JSON.stringify({
+        ...createFeed("0.0.2"),
+        files: [
+          {
+            sha512: "BASE64_SHA512_FROM_ELECTRON_BUILDER",
+            size: 123456789,
+            url: "bb-0.0.2-x64.zip",
+          },
+          {
+            sha512: "BASE64_SHA512_FROM_ELECTRON_BUILDER",
+            size: 223456789,
+            url: "bb-0.0.2-x64.dmg",
+          },
+        ],
+      }),
+      platform: "macos",
+    });
+
+    expect(result.kind).toBe("valid");
+    if (result.kind !== "valid") {
+      throw new Error(result.reason);
+    }
+    expect(result.info.updateDownloadUrl).toBe(
+      "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-0.0.2-x64.dmg",
+    );
+  });
+
+  it("omits the download URL when the feed has no platform installer", () => {
+    const result = parseDesktopVersionFeed({
+      channel: "latest",
+      checkedAt,
+      currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
+      payloadText: JSON.stringify(createFeed("0.0.2")),
+      platform: "macos",
+    });
+
+    expect(result.kind).toBe("valid");
+    if (result.kind !== "valid") {
+      throw new Error(result.reason);
+    }
+    expect(result.info.updateDownloadUrl).toBeUndefined();
+  });
+
+  it("omits the download URL when no update is available", () => {
+    const result = parseDesktopVersionFeed({
+      channel: "latest",
+      checkedAt,
+      currentVersion: "0.0.2",
+      feedUrl: "https://example.test/desktop-version.json",
+      payloadText: JSON.stringify({
+        ...createFeed("0.0.2"),
+        files: [
+          {
+            sha512: "BASE64_SHA512_FROM_ELECTRON_BUILDER",
+            size: 223456789,
+            url: "bb-0.0.2-x64.dmg",
+          },
+        ],
+      }),
+      platform: "macos",
+    });
+
+    expect(result.kind).toBe("valid");
+    if (result.kind !== "valid") {
+      throw new Error(result.reason);
+    }
+    expect(result.info.updateAvailable).toBe(false);
+    expect(result.info.updateDownloadUrl).toBeUndefined();
   });
 
   it("rejects a payload with a missing required field", () => {
@@ -87,6 +166,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: JSON.stringify(payload),
       platform: "macos",
     });
@@ -99,6 +179,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: "{",
       platform: "macos",
     });
@@ -111,6 +192,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: JSON.stringify({
         ...createFeed("0.0.2"),
         platform: "linux",
@@ -130,6 +212,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: JSON.stringify({
         ...createFeed("0.0.2"),
         channel: "nightly",
@@ -149,6 +232,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.1",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: JSON.stringify({
         ...createFeed("0.0.2"),
         platform: "linux",
@@ -164,6 +248,7 @@ describe("desktop update feed parsing", () => {
       channel: "latest",
       checkedAt,
       currentVersion: "0.0.2",
+      feedUrl: "https://example.test/desktop-version.json",
       payloadText: JSON.stringify(createFeed("0.0.1")),
       platform: "macos",
     });

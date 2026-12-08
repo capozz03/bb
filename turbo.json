@@ -287,7 +287,12 @@
     },
     "@bb/desktop#build": {
       "dependsOn": ["bb-app#build"],
-      "env": ["BB_DESKTOP_RELEASE_CHANNEL", "BB_DESKTOP_INTEL_RELEASE"],
+      "env": [
+        "BB_DESKTOP_RELEASE_CHANNEL",
+        "BB_DESKTOP_INTEL_RELEASE",
+        "BB_DESKTOP_RELEASE_REPO",
+        "BB_DESKTOP_UNSIGNED_RELEASE"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/desktop/**",

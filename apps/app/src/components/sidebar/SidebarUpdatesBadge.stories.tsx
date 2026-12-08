@@ -126,6 +126,7 @@ function appUpdateStatus(input: {
           channel: "latest",
           commit: null,
           commitCount: null,
+          downloadUrl: null,
           subjects: [],
           version: "0.49.0",
         }

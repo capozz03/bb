@@ -262,12 +262,18 @@ another's binaries. Each platform has its own update feed file inside the same r
 tag:
 
 `build-desktop-intel.yml` builds on a native Intel runner in an independent
-job. It publishes signed and notarized x64 artifacts to
-`desktop-intel-latest` or `desktop-intel-nightly`. Stable releases also get an
-immutable `desktop-intel-v<version>` tag. The Intel app embeds its own update
-URL, so it never downloads an arm64 update. This job uses `tsc6` for its two
-typechecks because the pinned `tsrs` build has no macOS x64 binary. A direct
-workflow dispatch with `publish=false` only uploads workflow artifacts.
+job. It publishes x64 artifacts to `desktop-intel-latest` or
+`desktop-intel-nightly` in the repository the workflow runs in
+(`BB_DESKTOP_RELEASE_REPO`, baked into the app at build time; defaults to
+`get-bb/bb`). Stable releases also get an immutable `desktop-intel-v<version>`
+tag. The Intel app embeds its own update URL, so it never downloads an arm64
+update. With the Apple signing and notarization secrets present the artifacts
+are signed and notarized and the app installs updates itself; without them the
+artifacts are unsigned, published anyway, and the app only checks the version
+feed and offers the DMG as a manual download (`BB_DESKTOP_UNSIGNED_RELEASE=1`,
+also baked in at build time). This job uses `tsc6` for its two typechecks
+because the pinned `tsrs` build has no macOS x64 binary. A direct workflow
+dispatch with `publish=false` only uploads workflow artifacts.
 
 | Platform | Artifacts              | electron-updater metadata | Version feed                   |
 | -------- | ---------------------- | ------------------------- | ------------------------------ |

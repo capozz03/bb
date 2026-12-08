@@ -50,6 +50,7 @@ function available(
     channel,
     commit: null,
     commitCount: null,
+    downloadUrl: null,
     subjects: [],
     version,
   };

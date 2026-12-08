@@ -47,6 +47,24 @@ describe("mergeDesktopUpdateInfo", () => {
     });
   });
 
+  it("carries the feed's manual download URL into the merged info", () => {
+    const merged = mergeDesktopUpdateInfo({
+      autoInfo: info({
+        downloadState: "idle",
+        latestVersion: null,
+        updateAvailable: false,
+      }),
+      feedInfo: info({
+        updateDownloadUrl:
+          "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-0.0.32-x64.dmg",
+      }),
+    });
+
+    expect(merged?.updateDownloadUrl).toBe(
+      "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-0.0.32-x64.dmg",
+    );
+  });
+
   it("leaves download state unknown for a legacy feed-only shell", () => {
     const merged = mergeDesktopUpdateInfo({
       autoInfo: null,

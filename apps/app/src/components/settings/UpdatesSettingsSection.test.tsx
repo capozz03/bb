@@ -340,6 +340,7 @@ function makeAppUpdateStatus(
       channel: "latest",
       commit: null,
       commitCount: null,
+      downloadUrl: null,
       subjects: [],
       version: "0.0.6",
     },
@@ -624,6 +625,7 @@ The published lede.
           channel: "main",
           commit: TO,
           commitCount: 41,
+          downloadUrl: null,
           subjects: ["Fix the sidebar (#6757)", "Add @someone to allow list"],
           version: "0.48.0",
         });
@@ -1428,6 +1430,45 @@ The published lede.
     });
   });
 
+  it("opens the manual download URL when the desktop cannot auto-install", async () => {
+    const updateDownloadUrl =
+      "https://github.com/capozz03/bb/releases/download/desktop-intel-latest/bb-0.0.6-x64.dmg";
+    const desktopInfo: BbDesktopInfo = {
+      downloadState: "idle",
+      lastCheckedAt: "2026-07-19T00:00:00.000Z",
+      latestVersion: "0.0.6",
+      pendingVersion: null,
+      platform: "macos",
+      updateAvailable: true,
+      updateDownloaded: false,
+      updateDownloadUrl,
+      version: "0.0.5",
+    };
+    const checkForUpdates = vi.fn().mockResolvedValue(desktopInfo);
+    const openExternalUrl = vi.fn();
+    useDesktopUpdateInfoMock.mockReturnValue({
+      desktopApi: {
+        checkForUpdates,
+        openExternalUrl,
+      } as unknown as BbDesktopApi,
+      desktopInfo,
+      isDesktop: true,
+    });
+    useUpdateInventoryMock.mockReturnValue(makeInventory({ desktopInfo }));
+
+    renderSection();
+    await waitFor(() => {
+      expect(checkForUpdates).toHaveBeenCalledTimes(1);
+    });
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: "Update available · Download the bb desktop update",
+      })[0],
+    );
+
+    expect(openExternalUrl).toHaveBeenCalledWith(updateDownloadUrl);
+  });
+
   it("runs every actionable provider update across machines from Update all", async () => {
     useDesktopUpdateInfoMock.mockReturnValue({
       desktopApi: null,
@@ -2077,6 +2118,7 @@ The published lede.
                 channel: "main",
                 commit: "b".repeat(40),
                 commitCount: 3,
+                downloadUrl: null,
                 subjects: ["Fix bug"],
                 version: "0.0.5",
               }

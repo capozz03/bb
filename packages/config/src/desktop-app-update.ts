@@ -8,6 +8,7 @@ export const desktopAppUpdateInfoSchema = z.object({
   pendingVersion: z.string().min(1).nullable(),
   updateAvailable: z.boolean(),
   updateDownloaded: z.boolean(),
+  updateDownloadUrl: z.string().min(1).nullable(),
   downloadState: z.enum(["idle", "downloading", "downloaded", "failed"]),
 });
 export type DesktopAppUpdateInfo = z.infer<typeof desktopAppUpdateInfoSchema>;

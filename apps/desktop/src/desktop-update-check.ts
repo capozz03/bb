@@ -19,8 +19,27 @@ interface ParseDesktopVersionFeedArgs {
   channel: BbDesktopVersionFeed["channel"];
   checkedAt: string;
   currentVersion: string;
+  feedUrl: string;
   payloadText: string;
   platform: BbDesktopInfo["platform"];
+}
+
+const DESKTOP_INSTALLER_FILE_EXTENSIONS = {
+  linux: ".AppImage",
+  macos: ".dmg",
+  windows: ".exe",
+} as const satisfies Record<BbDesktopInfo["platform"], string>;
+
+function resolveUpdateDownloadUrl(
+  feed: BbDesktopVersionFeed,
+  feedUrl: string,
+): string | undefined {
+  const extension = DESKTOP_INSTALLER_FILE_EXTENSIONS[feed.platform];
+  const installer = feed.files.find((file) => file.url.endsWith(extension));
+  if (installer === undefined) {
+    return undefined;
+  }
+  return new URL(installer.url, feedUrl).href;
 }
 
 interface ValidDesktopVersionFeedParseResult {
@@ -123,6 +142,11 @@ export function parseDesktopVersionFeed(
     };
   }
 
+  const updateAvailable = semver.gt(parsedFeedVersion, parsedCurrentVersion);
+  const updateDownloadUrl = updateAvailable
+    ? resolveUpdateDownloadUrl(parsedFeed.data, args.feedUrl)
+    : undefined;
+
   return {
     feed: parsedFeed.data,
     info: {
@@ -130,8 +154,9 @@ export function parseDesktopVersionFeed(
       latestVersion: parsedFeed.data.version,
       pendingVersion: null,
       platform: args.platform,
-      updateAvailable: semver.gt(parsedFeedVersion, parsedCurrentVersion),
+      updateAvailable,
       updateDownloaded: false,
+      ...(updateDownloadUrl === undefined ? {} : { updateDownloadUrl }),
       version: args.currentVersion,
     },
     kind: "valid",
@@ -201,6 +226,7 @@ export function createDesktopUpdateService(
       channel: args.channel,
       checkedAt,
       currentVersion: args.currentVersion,
+      feedUrl: args.feedUrl,
       payloadText,
       platform: args.platform,
     });

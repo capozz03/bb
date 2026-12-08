@@ -36,6 +36,11 @@ export function createDesktopReleaseConfig(
   intel?: boolean,
 ): DesktopReleaseConfig;
 
+export const DEFAULT_DESKTOP_RELEASE_REPO: string;
+
+export function resolveDesktopReleaseRepo(env: NodeJS.ProcessEnv): string;
+
 export function createDesktopUpdateReleaseBaseUrl(
   releaseTag: DesktopReleaseConfig["releaseTag"],
+  repo?: string,
 ): string;

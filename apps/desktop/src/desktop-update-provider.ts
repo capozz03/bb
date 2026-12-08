@@ -18,9 +18,12 @@ interface DesktopReleaseInfo {
   updateReleaseBaseUrl: string;
 }
 
+export const DEFAULT_DESKTOP_RELEASE_REPO = "get-bb/bb";
+
 export function createDesktopReleaseInfo(
   channel: DesktopReleaseChannel,
   intel = false,
+  repo = DEFAULT_DESKTOP_RELEASE_REPO,
 ): DesktopReleaseInfo {
   const nightly = channel === "nightly";
   const releaseTag = intel
@@ -37,7 +40,7 @@ export function createDesktopReleaseInfo(
     channel,
     iconFileName: nightly ? "icon-nightly.png" : "icon.png",
     releaseTag,
-    updateReleaseBaseUrl: `https://github.com/get-bb/bb/releases/download/${releaseTag}/`,
+    updateReleaseBaseUrl: `https://github.com/${repo}/releases/download/${releaseTag}/`,
   };
 }
 
@@ -62,6 +65,7 @@ export const DESKTOP_RELEASE_CHANNEL = resolveBuiltDesktopReleaseChannel(
 export const DESKTOP_RELEASE_INFO = createDesktopReleaseInfo(
   DESKTOP_RELEASE_CHANNEL,
   process.env.BB_DESKTOP_INTEL_RELEASE === "1",
+  process.env.BB_DESKTOP_RELEASE_REPO ?? DEFAULT_DESKTOP_RELEASE_REPO,
 );
 const DESKTOP_UPDATE_RELEASE_BASE_URL =
   DESKTOP_RELEASE_INFO.updateReleaseBaseUrl;
@@ -98,7 +102,13 @@ interface ResolveDesktopUpdateSupportArgs {
 export function resolveDesktopUpdateSupport(
   args: ResolveDesktopUpdateSupportArgs,
 ): DesktopUpdateSupport {
-  if (args.platform === "macos" || args.platform === "windows") {
+  if (args.platform === "macos") {
+    return {
+      autoUpdate: args.env.BB_DESKTOP_UNSIGNED_RELEASE !== "1",
+      versionCheck: true,
+    };
+  }
+  if (args.platform === "windows") {
     return { autoUpdate: true, versionCheck: true };
   }
 

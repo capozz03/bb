@@ -7,3 +7,4 @@ The verify-bb inventory stopped at Unmapped CLI family: diagnostics → register
 The server's SDK example check could not start tsrs on macOS Intel → use the workspace tsc6 compiler there → run plugin-authoring-doc-examples.test.ts on x64, hits=1
 The Git date fixture expected Z and received the equivalent +00:00 offset → compare committer dates as instants → run bb-official-generator.test.ts with the local Git, hits=1
 The MCP timeout test reached 300 ms before its shell wrote the child PID on Intel → allow the fixture to start and poll for process exit → run cli-runner.test.ts and check the child process assertion, hits=1
+pnpm 12's shebang-less bin shim made the global pnpm and turbo fail with ENOEXEC on macOS Intel → run the 12.26.0 shim through sh or a session-local shebang wrapper first on PATH → run pnpm install and turbo with the wrapper, hits=1

@@ -128,6 +128,8 @@ export function createDesktopAppUpdateService(args: {
               channel: isNightlyAppVersion(version) ? "nightly" : "latest",
               commit: null,
               commitCount: null,
+              downloadUrl:
+                info.supported === true ? null : info.updateDownloadUrl,
               subjects: [],
               version,
             }

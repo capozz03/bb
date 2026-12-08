@@ -6,6 +6,7 @@ import {
   createDesktopReleaseConfig,
   createDesktopUpdateReleaseBaseUrl,
   resolveDesktopReleaseChannel,
+  resolveDesktopReleaseRepo,
 } from "./desktop-release-channel.mjs";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -219,7 +220,10 @@ function resolveElectronBuilderConfig(baseConfig, env, electronBuilderArgs) {
     {
       channel: releaseChannel,
       provider: "generic",
-      url: createDesktopUpdateReleaseBaseUrl(releaseConfig.releaseTag),
+      url: createDesktopUpdateReleaseBaseUrl(
+        releaseConfig.releaseTag,
+        resolveDesktopReleaseRepo(env),
+      ),
     },
   ];
 
